@@ -10,69 +10,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin — Mavor IT</title>
     <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
-    <link rel="stylesheet" href="~/css/tailwind.build.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
 </head>
-<body class="min-h-screen bg-gray-100">
-    <div class="max-w-4xl mx-auto py-10 px-4">
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-xl font-semibold text-gray-900">Utilisateurs</h1>
+<body class="admin-body">
+    <div class="admin-topbar">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+            Mavor IT — Admin
+        </a>
+        <div class="admin-topbar-actions">
+            <button id="admin-theme-toggle" type="button" class="btn btn-icon" aria-label="Changer de thème">
+                <i class="fa-solid fa-moon"></i>
+                <i class="fa-solid fa-sun"></i>
+            </button>
             <form method="post" asp-page-handler="Logout">
-                <button type="submit" class="text-sm text-gray-500 hover:text-gray-900">Se déconnecter</button>
+                <button type="submit" class="btn btn-ghost">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+                </button>
             </form>
+        </div>
+    </div>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <h1>Utilisateurs</h1>
+                <p>@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
+            </div>
         </div>
 
         @if (Model.StatusMessage is not null)
         {
-            <div class="mb-4 rounded-md bg-green-50 text-green-700 text-sm px-3 py-2">@Model.StatusMessage</div>
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @Model.StatusMessage</div>
         }
         @if (Model.Error is not null)
         {
-            <div class="mb-4 rounded-md bg-red-50 text-red-700 text-sm px-3 py-2">@Model.Error</div>
+            <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
         }
 
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
-                    <tr>
-                        <th class="px-4 py-3">Email</th>
-                        <th class="px-4 py-3">Rôles</th>
-                        <th class="px-4 py-3">Confirmé</th>
-                        <th class="px-4 py-3">Créé le</th>
-                        <th class="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach (var user in Model.Users)
-                    {
+        <div class="card">
+            <div class="table-scroll">
+                <table class="users">
+                    <thead>
                         <tr>
-                            <td class="px-4 py-3 text-gray-900">@user.Email</td>
-                            <td class="px-4 py-3 text-gray-500">@string.Join(", ", user.Roles)</td>
-                            <td class="px-4 py-3 text-gray-500">@(user.EmailConfirmed ? "Oui" : "Non")</td>
-                            <td class="px-4 py-3 text-gray-500">@user.CreatedAt.ToString("yyyy-MM-dd")</td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <form method="post" asp-page-handler="Revoke" asp-route-id="@user.Id" class="inline">
-                                    <button type="submit" class="text-gray-500 hover:text-gray-900 text-xs mr-3">
-                                        Déconnecter partout
-                                    </button>
-                                </form>
-                                <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" class="inline"
-                                      onsubmit="return confirm('Supprimer @user.Email ?');">
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-xs">
-                                        Supprimer
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Utilisateur</th>
+                            <th>Rôle</th>
+                            <th>Confirmé</th>
+                            <th>Téléphone</th>
+                            <th>Adresse</th>
+                            <th>Créé le</th>
+                            <th></th>
                         </tr>
-                    }
-                    @if (Model.Users.Count == 0)
-                    {
-                        <tr>
-                            <td colspan="5" class="px-4 py-6 text-center text-gray-400">Aucun utilisateur.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            var initials = user.Email.Length > 0 ? user.Email[0].ToString().ToUpperInvariant() : "?";
+                            var isAdmin = user.Roles.Contains("Admin");
+                            var formId = $"row-{user.Id}";
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <span class="avatar">@initials</span>
+                                        <span class="user-email">@user.Email</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (isAdmin)
+                                    {
+                                        <span class="badge badge-admin"><i class="fa-solid fa-shield"></i> Admin</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-user">Utilisateur</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <span class="badge badge-confirmed"><span class="badge-dot"></span> Oui</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-unconfirmed"><span class="badge-dot"></span> Non</span>
+                                    }
+                                </td>
+                                <td>
+                                    <input class="inline-input" type="tel" name="phoneNumber" form="@formId" value="@user.PhoneNumber" placeholder="—" />
+                                </td>
+                                <td>
+                                    <input class="inline-input" type="text" name="address" form="@formId" value="@user.Address" placeholder="—" />
+                                </td>
+                                <td class="user-date">@user.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="submit" form="@formId" formaction="/admin?handler=Update&id=@user.Id" class="btn btn-icon" title="Enregistrer">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                        </button>
+                                        <button type="submit" form="@formId" formaction="/admin?handler=Revoke&id=@user.Id" class="btn btn-icon" title="Déconnecter partout">
+                                            <i class="fa-solid fa-rotate-left"></i>
+                                        </button>
+                                        <button type="submit" form="@formId" formaction="/admin?handler=Delete&id=@user.Id" class="btn btn-icon" title="Supprimer"
+                                                style="color:var(--danger-600);"
+                                                onclick="return confirm('Supprimer @user.Email ?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Users.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="empty-state">Aucun utilisateur.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+
+        @foreach (var user in Model.Users)
+        {
+            <form id="row-@user.Id" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+        }
+    </main>
+    <script src="~/js/admin.js"></script>
 </body>
 </html>

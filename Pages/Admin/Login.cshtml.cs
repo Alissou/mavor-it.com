@@ -39,14 +39,14 @@ public class LoginModel(AuthApiClient authApiClient) : PageModel
         var auth = await authApiClient.LoginAsync(Input.Email, Input.Password);
         if (auth is null)
         {
-            Error = "Invalid email or password.";
+            Error = "Email ou mot de passe invalide.";
             return Page();
         }
 
         var roles = ReadRolesFromToken(auth.AccessToken);
         if (!roles.Contains("Admin"))
         {
-            Error = "This account does not have admin access.";
+            Error = "Ce compte n'a pas d'accès administrateur.";
             return Page();
         }
 

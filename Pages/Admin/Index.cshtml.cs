@@ -29,14 +29,14 @@ public class IndexModel(AuthApiClient authApiClient, AdminSessionService session
         var currentUserId = HttpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (currentUserId == id.ToString())
         {
-            Error = "You cannot delete your own account.";
+            Error = "Vous ne pouvez pas supprimer votre propre compte.";
             await LoadUsersAsync();
             return Page();
         }
 
         var ok = await authApiClient.DeleteUserAsync(token, id);
-        StatusMessage = ok ? "User deleted." : null;
-        Error = ok ? null : "Failed to delete user.";
+        StatusMessage = ok ? "Utilisateur supprimé." : null;
+        Error = ok ? null : "Échec de la suppression.";
         await LoadUsersAsync();
         return Page();
     }
@@ -48,8 +48,21 @@ public class IndexModel(AuthApiClient authApiClient, AdminSessionService session
             return RedirectToPage("/Admin/Login");
 
         var ok = await authApiClient.RevokeSessionsAsync(token, id);
-        StatusMessage = ok ? "All sessions revoked for this user." : null;
-        Error = ok ? null : "Failed to revoke sessions.";
+        StatusMessage = ok ? "Toutes les sessions de cet utilisateur ont été révoquées." : null;
+        Error = ok ? null : "Échec de la révocation des sessions.";
+        await LoadUsersAsync();
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostUpdateAsync(Guid id, string? phoneNumber, string? address)
+    {
+        var token = await session.GetValidAccessTokenAsync();
+        if (token is null)
+            return RedirectToPage("/Admin/Login");
+
+        var ok = await authApiClient.UpdateUserAsync(token, id, phoneNumber, address);
+        StatusMessage = ok ? "Coordonnées mises à jour." : null;
+        Error = ok ? null : "Échec de la mise à jour.";
         await LoadUsersAsync();
         return Page();
     }
@@ -69,7 +82,7 @@ public class IndexModel(AuthApiClient authApiClient, AdminSessionService session
         var users = await authApiClient.GetUsersAsync(token);
         if (users is null)
         {
-            Error = "Failed to load users.";
+            Error = "Impossible de charger les utilisateurs.";
             Users = [];
             return true;
         }

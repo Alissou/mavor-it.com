@@ -16,7 +16,9 @@ public record AdminUser(
     string Email,
     bool EmailConfirmed,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<string> Roles);
+    IReadOnlyList<string> Roles,
+    string? PhoneNumber,
+    string? Address);
 
 /// <summary>
 /// Thin client for the separate auth.mavor-it.com API. This site never hands a JWT to
@@ -65,6 +67,17 @@ public class AuthApiClient(HttpClient http)
     public async Task<bool> RevokeSessionsAsync(string accessToken, Guid userId, CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"api/admin/users/{userId}/revoke-sessions");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        var response = await http.SendAsync(request, ct);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> UpdateUserAsync(string accessToken, Guid userId, string? phoneNumber, string? address, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, $"api/admin/users/{userId}")
+        {
+            Content = JsonContent.Create(new { phoneNumber, address }),
+        };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         var response = await http.SendAsync(request, ct);
         return response.IsSuccessStatusCode;
