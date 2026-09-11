@@ -44,7 +44,31 @@
                 <h1>Utilisateurs</h1>
                 <p>@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
             </div>
+            <button type="button" onclick="document.getElementById('new-user').open = true; document.getElementById('new-user-email').focus();" class="btn btn-brand">
+                <i class="fa-solid fa-plus"></i> Nouvel utilisateur
+            </button>
         </div>
+
+        <details id="new-user" class="card new-user">
+            <summary>Créer un utilisateur</summary>
+            <form id="new-user-form" method="post" asp-page-handler="Create" class="new-user-grid">
+                <div class="field">
+                    <label for="new-user-email">Email</label>
+                    <input id="new-user-email" type="email" name="email" required />
+                </div>
+                <div class="field">
+                    <label for="new-user-password">Mot de passe</label>
+                    <input id="new-user-password" type="text" name="password" required minlength="8" />
+                </div>
+                <label class="checkbox-field">
+                    <input type="checkbox" name="isAdmin" value="true" />
+                    Admin
+                </label>
+                <button type="submit" class="btn btn-brand">
+                    <i class="fa-solid fa-user-plus"></i> Créer
+                </button>
+            </form>
+        </details>
 
         @if (Model.StatusMessage is not null)
         {

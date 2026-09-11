@@ -72,6 +72,23 @@ public class AuthApiClient(HttpClient http)
         return response.IsSuccessStatusCode;
     }
 
+    public async Task<(bool Ok, string? Error)> CreateUserAsync(string accessToken, string email, string password, bool isAdmin, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/admin/users")
+        {
+            Content = JsonContent.Create(new { email, password, isAdmin }),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        var response = await http.SendAsync(request, ct);
+        if (response.IsSuccessStatusCode)
+            return (true, null);
+
+        var error = await response.Content.ReadFromJsonAsync<ErrorBody>(cancellationToken: ct);
+        return (false, error?.Detail ?? error?.Error);
+    }
+
+    private record ErrorBody(string? Error, string? Detail);
+
     public async Task<bool> UpdateUserAsync(string accessToken, Guid userId, string? phoneNumber, string? address, CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Put, $"api/admin/users/{userId}")

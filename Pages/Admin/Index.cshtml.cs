@@ -54,6 +54,19 @@ public class IndexModel(AuthApiClient authApiClient, AdminSessionService session
         return Page();
     }
 
+    public async Task<IActionResult> OnPostCreateAsync(string email, string password, bool isAdmin)
+    {
+        var token = await session.GetValidAccessTokenAsync();
+        if (token is null)
+            return RedirectToPage("/Admin/Login");
+
+        var (ok, error) = await authApiClient.CreateUserAsync(token, email, password, isAdmin);
+        StatusMessage = ok ? $"Utilisateur {email} créé." : null;
+        Error = ok ? null : error ?? "Échec de la création.";
+        await LoadUsersAsync();
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostUpdateAsync(Guid id, string? phoneNumber, string? address)
     {
         var token = await session.GetValidAccessTokenAsync();
