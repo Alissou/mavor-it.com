@@ -42,7 +42,7 @@
         <div class="admin-header">
             <div>
                 <h1>Utilisateurs</h1>
-                <p>@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
+                <p id="user-count" data-total="@Model.Users.Count">@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
             </div>
             <button type="button" onclick="document.getElementById('new-user').open = true; document.getElementById('new-user-email').focus();" class="btn btn-brand">
                 <i class="fa-solid fa-plus"></i> Nouvel utilisateur
@@ -79,6 +79,23 @@
             <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
         }
 
+        <div class="toolbar">
+            <div class="search-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="user-search" type="search" placeholder="Rechercher par email, téléphone, adresse…" autocomplete="off" />
+            </div>
+            <select id="filter-role" class="select-field">
+                <option value="">Tous les rôles</option>
+                <option value="admin">Admin</option>
+                <option value="user">Utilisateur</option>
+            </select>
+            <select id="filter-confirmed" class="select-field">
+                <option value="">Confirmé : tous</option>
+                <option value="yes">Confirmé</option>
+                <option value="no">Non confirmé</option>
+            </select>
+        </div>
+
         <div class="card">
             <div class="table-scroll">
                 <table class="users">
@@ -93,13 +110,15 @@
                             <th></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="user-rows">
                         @foreach (var user in Model.Users)
                         {
                             var initials = user.Email.Length > 0 ? user.Email[0].ToString().ToUpperInvariant() : "?";
                             var isAdmin = user.Roles.Contains("Admin");
                             var formId = $"row-{user.Id}";
-                            <tr>
+                            <tr data-search="@($"{user.Email} {user.PhoneNumber} {user.Address}".ToLowerInvariant())"
+                                data-role="@(isAdmin ? "admin" : "user")"
+                                data-confirmed="@(user.EmailConfirmed ? "yes" : "no")">
                                 <td>
                                     <div class="user-cell">
                                         <span class="avatar">@initials</span>
@@ -156,6 +175,9 @@
                                 <td colspan="7" class="empty-state">Aucun utilisateur.</td>
                             </tr>
                         }
+                        <tr id="no-matches-row" hidden>
+                            <td colspan="7" class="empty-state">Aucun résultat pour ces filtres.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
