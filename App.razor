@@ -1,0 +1,14 @@
+﻿<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+    </Found>
+    <NotFound>
+        <PageTitle>Page introuvable — Mavor IT</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <div class="section text-center">
+                <p class="text-2xl font-bold">Désolé, cette page n'existe pas.</p>
+                <p class="mt-4"><a href="/" class="btn-primary">Retour à l'accueil</a></p>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

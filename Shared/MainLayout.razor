@@ -1,0 +1,124 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+<header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/80">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+        <a href="/" class="flex items-center gap-2.5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-base font-extrabold text-white shadow-soft">M</span>
+            <span class="font-sans text-lg font-bold text-slate-900 dark:text-white">Mavor<span class="text-brand-600 dark:text-brand-400">IT</span></span>
+        </a>
+
+        <div class="hidden items-center gap-8 lg:flex">
+            <a href="/#accueil" class="nav-link">Accueil</a>
+            <a href="/#services" class="nav-link">Services</a>
+
+            <div class="group relative">
+                <button class="nav-link flex items-center gap-1">
+                    Produits
+                    <i class="fa-solid fa-chevron-down text-[10px] transition group-hover:rotate-180"></i>
+                </button>
+                <div class="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 translate-y-2 rounded-2xl border border-slate-200 bg-white p-2 opacity-0 shadow-soft transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-slate-800 dark:bg-slate-900">
+                    @foreach (var p in Products)
+                    {
+                        <a href="@p.Href" class="flex items-start gap-3 rounded-xl p-3 hover:bg-slate-50 dark:hover:bg-slate-800">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"><i class="fa-solid @p.Icon"></i></span>
+                            <span>
+                                <span class="block text-sm font-semibold text-slate-900 dark:text-white">@p.Name</span>
+                                <span class="block text-xs text-slate-500 dark:text-slate-400">@p.Tagline</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <a href="/#contact" class="nav-link">Contact</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button id="theme-toggle" type="button" aria-label="Changer de thème" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300 dark:hover:text-brand-400">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:block"></i>
+            </button>
+            <a href="/#contact" class="btn-primary hidden lg:inline-flex">Nous contacter</a>
+            <button id="menu-toggle" type="button" aria-label="Ouvrir le menu" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300 lg:hidden">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-950 lg:hidden">
+        <div class="flex flex-col gap-4">
+            <a href="/#accueil" class="nav-link">Accueil</a>
+            <a href="/#services" class="nav-link">Services</a>
+            <p class="pt-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Produits</p>
+            @foreach (var p in Products)
+            {
+                <a href="@p.Href" class="nav-link pl-2 @(IsActive(p.Href) ? "text-brand-600 dark:text-brand-400" : "")">@p.Name</a>
+            }
+            <a href="/#contact" class="nav-link pt-2">Contact</a>
+            <a href="/#contact" class="btn-primary mt-2 w-full">Nous contacter</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    @Body
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-slate-200 bg-slate-950 text-slate-400 dark:border-slate-800">
+    <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8">
+        <div class="grid gap-10 md:grid-cols-4">
+            <div class="md:col-span-2">
+                <a href="/" class="flex items-center gap-2.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-base font-extrabold text-white">M</span>
+                    <span class="font-sans text-lg font-bold text-white">Mavor<span class="text-brand-400">IT</span></span>
+                </a>
+                <p class="mt-4 max-w-sm text-sm leading-relaxed">Votre partenaire en technologies : applications multiplateformes, électronique sur mesure et logiciels de gestion.</p>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-white">Produits</p>
+                <ul class="mt-4 space-y-3 text-sm">
+                    @foreach (var p in Products)
+                    {
+                        <li><a href="@p.Href" class="hover:text-white">@p.Name</a></li>
+                    }
+                </ul>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-white">Entreprise</p>
+                <ul class="mt-4 space-y-3 text-sm">
+                    <li><a href="/#services" class="hover:text-white">Services</a></li>
+                    <li><a href="/#contact" class="hover:text-white">Contact</a></li>
+                    <li><a href="/teolis/privacy.html" class="hover:text-white">Politique de confidentialité</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-sm sm:flex-row">
+            <p>&copy; @DateTime.Now.Year Mavor IT. Tous droits réservés.</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-white">Mentions légales</a>
+                <a href="/teolis/privacy.html" class="hover:text-white">Politique de confidentialité</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+@code {
+    private record ProductLink(string Href, string Name, string Icon, string Tagline);
+
+    private static readonly ProductLink[] Products =
+    {
+        new("/produits/mavor-school-director", "Mavor School Director", "fa-graduation-cap", "Gestion de l'enseignement supérieur"),
+        new("/produits/gcs", "GCS", "fa-cash-register", "Gestion de restaurants & commerces"),
+        new("/produits/mavor-scanner", "Mavor Scanner", "fa-qrcode", "Gestion de présence"),
+        new("/produits/mavor-pay", "Mavor Pay", "fa-mobile-screen-button", "Paiement mobile"),
+    };
+
+    private bool IsActive(string href)
+    {
+        var current = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('#')[0].TrimEnd('/');
+        return current == href;
+    }
+}

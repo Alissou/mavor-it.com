@@ -1,0 +1,24 @@
+﻿@page
+@model MavorIT.Pages.ErrorModel
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Erreur — Mavor IT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/tailwind.build.css">
+</head>
+<body class="flex min-h-screen items-center justify-center bg-white px-6 text-center dark:bg-slate-950">
+    <div>
+        <p class="eyebrow"><i class="fa-solid fa-triangle-exclamation"></i> Erreur</p>
+        <h1 class="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">Une erreur est survenue</h1>
+        @if (Model.ShowRequestId)
+        {
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Identifiant de requête : <code>@Model.RequestId</code></p>
+        }
+        <p class="mt-8"><a href="~/" class="btn-primary">Retour à l'accueil</a></p>
+    </div>
+</body>
+</html>
