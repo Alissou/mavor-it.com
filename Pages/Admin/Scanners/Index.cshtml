@@ -79,10 +79,6 @@
                     <input type="text" name="organisationEncryptKey" placeholder="si une clé est configurée" />
                 </div>
                 <div class="field">
-                    <label>Clé WPA</label>
-                    <input type="text" name="wpaKey" />
-                </div>
-                <div class="field">
                     <label>MAC Wi-Fi</label>
                     <input type="text" name="wifiMac" />
                 </div>
@@ -136,7 +132,6 @@
                             <th>Chip ID</th>
                             <th>Nom</th>
                             <th>Organisation</th>
-                            <th>Clé WPA</th>
                             <th>MAC Wi-Fi / Ethernet</th>
                             <th>Modèle</th>
                             <th>Dernière connexion</th>
@@ -160,7 +155,6 @@
                                         }
                                     </select>
                                 </td>
-                                <td><input class="inline-input" type="text" name="wpaKey" form="@formId" value="@s.WpaKey" placeholder="—" style="font-family:monospace; font-size:0.7rem; width:8rem;" /></td>
                                 <td>
                                     <input class="inline-input" type="text" name="wifiMac" form="@formId" value="@s.WifiMac" placeholder="Wi-Fi MAC" />
                                     <input class="inline-input" type="text" name="ethernetMac" form="@formId" value="@s.EthernetMac" placeholder="Ethernet MAC" />
@@ -184,11 +178,11 @@
                         @if (Model.Scanners.Count == 0)
                         {
                             <tr>
-                                <td colspan="8" class="empty-state">Aucun scanner.</td>
+                                <td colspan="7" class="empty-state">Aucun scanner.</td>
                             </tr>
                         }
                         <tr id="no-matches-row" hidden>
-                            <td colspan="8" class="empty-state">Aucun résultat pour cette recherche.</td>
+                            <td colspan="7" class="empty-state">Aucun résultat pour cette recherche.</td>
                         </tr>
                     </tbody>
                 </table>

@@ -20,7 +20,7 @@ public class IndexModel(ScannerApiClient scannerApi, AdminSessionService session
     }
 
     public async Task<IActionResult> OnPostCreateAsync(
-        long chipId, string? name, Guid? organisationId, string? organisationEncryptKey, string? wpaKey,
+        long chipId, string? name, Guid? organisationId, string? organisationEncryptKey,
         string? wifiMac, string? ethernetMac, string? comment, string? address, short? codeVersion, string? model)
     {
         var token = await session.GetValidAccessTokenAsync();
@@ -31,7 +31,6 @@ public class IndexModel(ScannerApiClient scannerApi, AdminSessionService session
             name,
             organisationId,
             organisationEncryptKey,
-            wpaKey,
             wifiMac,
             ethernetMac,
             comment,
@@ -46,7 +45,7 @@ public class IndexModel(ScannerApiClient scannerApi, AdminSessionService session
     }
 
     public async Task<IActionResult> OnPostUpdateAsync(
-        long chipId, string? name, Guid? organisationId, string? wpaKey,
+        long chipId, string? name, Guid? organisationId,
         string? wifiMac, string? ethernetMac, string? comment, string? address, short? codeVersion, string? model)
     {
         var token = await session.GetValidAccessTokenAsync();
@@ -56,7 +55,6 @@ public class IndexModel(ScannerApiClient scannerApi, AdminSessionService session
         {
             name,
             organisationId,
-            wpaKey,
             wifiMac,
             ethernetMac,
             comment,

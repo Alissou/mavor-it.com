@@ -9,7 +9,7 @@ public record Organization(
     Guid? IdentityUserId);
 
 public record ScannerDevice(
-    long ChipId, DateTimeOffset AddedAt, string? WpaKey, DateTime? LastOnline, string? Name,
+    long ChipId, DateTimeOffset AddedAt, DateTime? LastOnline, string? Name,
     Guid? OrganisationId, string? WifiMac, string? EthernetMac, string? Comment,
     string? Address, short? CodeVersion, string? Model);
 
