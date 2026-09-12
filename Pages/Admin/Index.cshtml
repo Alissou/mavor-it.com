@@ -2,6 +2,7 @@
 @model MavorIT.Pages.Admin.IndexModel
 @{
     Layout = null;
+    ViewData["ActiveNav"] = "/admin";
 }
 <!DOCTYPE html>
 <html lang="fr">
@@ -37,12 +38,13 @@
             </form>
         </div>
     </div>
+    <partial name="_Nav" />
 
     <main class="admin-main">
         <div class="admin-header">
             <div>
                 <h1>Utilisateurs</h1>
-                <p id="user-count" data-total="@Model.Users.Count">@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
+                <p id="user-count" data-total="@Model.Users.Count" data-noun="utilisateur">@Model.Users.Count utilisateur@(Model.Users.Count > 1 ? "s" : "")</p>
             </div>
             <button type="button" onclick="document.getElementById('new-user').open = true; document.getElementById('new-user-email').focus();" class="btn btn-brand">
                 <i class="fa-solid fa-plus"></i> Nouvel utilisateur

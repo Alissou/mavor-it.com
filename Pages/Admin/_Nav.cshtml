@@ -1,0 +1,19 @@
+@{
+    string[,] tabs =
+    {
+        { "/admin", "Utilisateurs" },
+        { "/admin/organizations", "Organisations" },
+        { "/admin/scanners", "Scanners" },
+        { "/admin/scanner-users", "Utilisateurs scanner" },
+        { "/admin/logs", "Journaux" },
+    };
+    var current = ViewData["ActiveNav"] as string ?? "";
+}
+<nav class="admin-nav">
+    @for (var i = 0; i < tabs.GetLength(0); i++)
+    {
+        var href = tabs[i, 0];
+        var label = tabs[i, 1];
+        <a href="@href" class="@(current == href ? "active" : "")">@label</a>
+    }
+</nav>

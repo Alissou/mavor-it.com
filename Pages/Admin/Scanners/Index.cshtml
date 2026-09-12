@@ -1,0 +1,204 @@
+@page "/admin/scanners"
+@model MavorIT.Pages.Admin.Scanners.IndexModel
+@{
+    Layout = null;
+    ViewData["ActiveNav"] = "/admin/scanners";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scanners — Mavor IT Admin</title>
+    <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-topbar">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+            Mavor IT — Admin
+        </a>
+        <div class="admin-topbar-actions">
+            <button id="admin-theme-toggle" type="button" class="btn btn-icon" aria-label="Changer de thème">
+                <i class="fa-solid fa-moon"></i>
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <form method="post" action="/admin?handler=Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-ghost">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+                </button>
+            </form>
+        </div>
+    </div>
+    <partial name="/Pages/Admin/_Nav.cshtml" />
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <h1>Scanners</h1>
+                <p>@Model.Scanners.Count scanner@(Model.Scanners.Count > 1 ? "s" : "")</p>
+            </div>
+            <button type="button" onclick="document.getElementById('new-scanner').open = true; document.getElementById('new-scanner-chipid').focus();" class="btn btn-brand">
+                <i class="fa-solid fa-plus"></i> Nouveau scanner
+            </button>
+        </div>
+
+        <details id="new-scanner" class="card new-user">
+            <summary>Ajouter un scanner</summary>
+            <form method="post" asp-page-handler="Create" class="new-user-grid">
+                <div class="field">
+                    <label for="new-scanner-chipid">Chip ID</label>
+                    <input id="new-scanner-chipid" type="number" name="chipId" required />
+                </div>
+                <div class="field">
+                    <label>Nom</label>
+                    <input type="text" name="name" />
+                </div>
+                <div class="field">
+                    <label>Organisation</label>
+                    <select name="organisationId" class="select-field">
+                        <option value="">— Aucune —</option>
+                        @foreach (var org in Model.Organizations)
+                        {
+                            <option value="@org.OrganisationId">@org.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Clé de l'organisation</label>
+                    <input type="text" name="organisationEncryptKey" placeholder="si une clé est configurée" />
+                </div>
+                <div class="field">
+                    <label>Clé WPA</label>
+                    <input type="text" name="wpaKey" />
+                </div>
+                <div class="field">
+                    <label>MAC Wi-Fi</label>
+                    <input type="text" name="wifiMac" />
+                </div>
+                <div class="field">
+                    <label>MAC Ethernet</label>
+                    <input type="text" name="ethernetMac" />
+                </div>
+                <div class="field">
+                    <label>Modèle</label>
+                    <input type="text" name="model" />
+                </div>
+                <div class="field">
+                    <label>Version du code</label>
+                    <input type="number" name="codeVersion" />
+                </div>
+                <div class="field">
+                    <label>Adresse</label>
+                    <input type="text" name="address" />
+                </div>
+                <div class="field">
+                    <label>Commentaire</label>
+                    <input type="text" name="comment" />
+                </div>
+                <button type="submit" class="btn btn-brand">
+                    <i class="fa-solid fa-plus"></i> Créer
+                </button>
+            </form>
+        </details>
+
+        @if (Model.StatusMessage is not null)
+        {
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @Model.StatusMessage</div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
+        }
+
+        <div class="toolbar">
+            <div class="search-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="user-search" type="search" placeholder="Rechercher par nom, MAC, modèle…" autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-scroll">
+                <table class="users">
+                    <thead>
+                        <tr>
+                            <th>Chip ID</th>
+                            <th>Nom</th>
+                            <th>Organisation</th>
+                            <th>Clé WPA</th>
+                            <th>MAC Wi-Fi / Ethernet</th>
+                            <th>Modèle</th>
+                            <th>Dernière connexion</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-rows">
+                        @foreach (var s in Model.Scanners)
+                        {
+                            var formId = $"row-scanner-{s.ChipId}";
+                            var orgName = Model.Organizations.FirstOrDefault(o => o.OrganisationId == s.OrganisationId)?.Name;
+                            <tr data-search="@($"{s.Name} {s.WifiMac} {s.EthernetMac} {s.Model} {orgName}".ToLowerInvariant())">
+                                <td class="user-date">@s.ChipId</td>
+                                <td><input class="inline-input" type="text" name="name" form="@formId" value="@s.Name" placeholder="—" /></td>
+                                <td>
+                                    <select name="organisationId" form="@formId" class="select-field">
+                                        <option value="">— Aucune —</option>
+                                        @foreach (var org in Model.Organizations)
+                                        {
+                                            <option value="@org.OrganisationId" selected="@(s.OrganisationId == org.OrganisationId)">@org.Name</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input class="inline-input" type="text" name="wpaKey" form="@formId" value="@s.WpaKey" placeholder="—" style="font-family:monospace; font-size:0.7rem; width:8rem;" /></td>
+                                <td>
+                                    <input class="inline-input" type="text" name="wifiMac" form="@formId" value="@s.WifiMac" placeholder="Wi-Fi MAC" />
+                                    <input class="inline-input" type="text" name="ethernetMac" form="@formId" value="@s.EthernetMac" placeholder="Ethernet MAC" />
+                                </td>
+                                <td><input class="inline-input" type="text" name="model" form="@formId" value="@s.Model" placeholder="—" /></td>
+                                <td class="user-date">@(s.LastOnline?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="submit" form="@formId" formaction="/admin/scanners?handler=Update&chipId=@s.ChipId" class="btn btn-icon" title="Enregistrer">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                        </button>
+                                        <button type="submit" form="@formId" formaction="/admin/scanners?handler=Delete&chipId=@s.ChipId" class="btn btn-icon" title="Supprimer"
+                                                style="color:var(--danger-600);"
+                                                onclick="return confirm('Supprimer le scanner @s.ChipId ?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Scanners.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="8" class="empty-state">Aucun scanner.</td>
+                            </tr>
+                        }
+                        <tr id="no-matches-row" hidden>
+                            <td colspan="8" class="empty-state">Aucun résultat pour cette recherche.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @foreach (var s in Model.Scanners)
+        {
+            <form id="row-scanner-@s.ChipId" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+        }
+    </main>
+    <script src="~/js/admin.js"></script>
+</body>
+</html>

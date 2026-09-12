@@ -15,6 +15,11 @@ builder.Services.AddHttpClient<AuthApiClient>(client =>
     var authApiBaseUrl = builder.Configuration["AuthApi:BaseUrl"] ?? "https://auth.mavor-it.com/";
     client.BaseAddress = new Uri(authApiBaseUrl);
 });
+builder.Services.AddHttpClient<ScannerApiClient>(client =>
+{
+    var scannerApiBaseUrl = builder.Configuration["ScannerApi:BaseUrl"] ?? "https://scanner.mavor-it.com/";
+    client.BaseAddress = new Uri(scannerApiBaseUrl);
+});
 builder.Services.AddScoped<AdminSessionService>();
 
 builder.Services

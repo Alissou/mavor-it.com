@@ -106,6 +106,44 @@ body.admin-body {
     padding: 2rem 1.25rem 4rem;
 }
 
+/* ---------- section nav ---------- */
+
+.admin-nav {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding: 0.625rem 1.5rem 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-nav a {
+    display: inline-block;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+}
+
+.admin-nav a:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+}
+
+.admin-nav a.active {
+    color: var(--brand-600);
+    border-bottom-color: var(--brand-600);
+}
+
+html.dark .admin-nav a.active {
+    color: var(--brand-400);
+    border-bottom-color: var(--brand-400);
+}
+
 .admin-header {
     display: flex;
     align-items: baseline;

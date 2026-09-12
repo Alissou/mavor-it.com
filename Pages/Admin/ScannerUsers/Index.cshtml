@@ -1,0 +1,188 @@
+@page "/admin/scanner-users"
+@model MavorIT.Pages.Admin.ScannerUsers.IndexModel
+@{
+    Layout = null;
+    ViewData["ActiveNav"] = "/admin/scanner-users";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Utilisateurs scanner — Mavor IT Admin</title>
+    <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-topbar">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+            Mavor IT — Admin
+        </a>
+        <div class="admin-topbar-actions">
+            <button id="admin-theme-toggle" type="button" class="btn btn-icon" aria-label="Changer de thème">
+                <i class="fa-solid fa-moon"></i>
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <form method="post" action="/admin?handler=Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-ghost">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+                </button>
+            </form>
+        </div>
+    </div>
+    <partial name="/Pages/Admin/_Nav.cshtml" />
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <h1>Utilisateurs scanner</h1>
+                <p>@Model.ScannerUsers.Count utilisateur@(Model.ScannerUsers.Count > 1 ? "s" : "")</p>
+            </div>
+            <button type="button" onclick="document.getElementById('new-su').open = true; document.getElementById('new-su-email').focus();" class="btn btn-brand">
+                <i class="fa-solid fa-plus"></i> Nouvel utilisateur
+            </button>
+        </div>
+
+        <details id="new-su" class="card new-user">
+            <summary>Créer un utilisateur scanner</summary>
+            <form method="post" asp-page-handler="Create" class="new-user-grid">
+                <div class="field">
+                    <label for="new-su-email">Email</label>
+                    <input id="new-su-email" type="email" name="email" />
+                </div>
+                <div class="field">
+                    <label>Organisation</label>
+                    <select name="organization" class="select-field">
+                        <option value="">— Aucune —</option>
+                        @foreach (var org in Model.Organizations)
+                        {
+                            <option value="@org.OrganisationId">@org.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Compte MavorIT.Auth</label>
+                    <select name="identityUserId" class="select-field">
+                        <option value="">— Aucun —</option>
+                        @foreach (var u in Model.IdentityUsers)
+                        {
+                            <option value="@u.Id">@u.Email</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>ID local</label>
+                    <input type="number" name="idLocal" />
+                </div>
+                <div class="field">
+                    <label>Jeton FCM</label>
+                    <input type="text" name="fcmToken" />
+                </div>
+                <button type="submit" class="btn btn-brand">
+                    <i class="fa-solid fa-plus"></i> Créer
+                </button>
+            </form>
+        </details>
+
+        @if (Model.StatusMessage is not null)
+        {
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @Model.StatusMessage</div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
+        }
+
+        <div class="toolbar">
+            <div class="search-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="user-search" type="search" placeholder="Rechercher par email…" autocomplete="off" />
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-scroll">
+                <table class="users">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Organisation</th>
+                            <th>Compte MavorIT.Auth</th>
+                            <th>ID local</th>
+                            <th>Jeton FCM</th>
+                            <th>Créé le</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-rows">
+                        @foreach (var u in Model.ScannerUsers)
+                        {
+                            var formId = $"row-su-{u.Id}";
+                            <tr data-search="@($"{u.Email}".ToLowerInvariant())">
+                                <td><input class="inline-input" type="email" name="email" form="@formId" value="@u.Email" placeholder="—" /></td>
+                                <td>
+                                    <select name="organization" form="@formId" class="select-field">
+                                        <option value="">— Aucune —</option>
+                                        @foreach (var org in Model.Organizations)
+                                        {
+                                            <option value="@org.OrganisationId" selected="@(u.Organization == org.OrganisationId)">@org.Name</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <select name="identityUserId" form="@formId" class="select-field">
+                                        <option value="">— Aucun —</option>
+                                        @foreach (var iu in Model.IdentityUsers)
+                                        {
+                                            <option value="@iu.Id" selected="@(u.IdentityUserId == iu.Id)">@iu.Email</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input class="inline-input" type="number" name="idLocal" form="@formId" value="@u.IdLocal" placeholder="—" style="width:4.5rem;" /></td>
+                                <td><input class="inline-input" type="text" name="fcmToken" form="@formId" value="@u.FcmToken" placeholder="—" /></td>
+                                <td class="user-date">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="submit" form="@formId" formaction="/admin/scanner-users?handler=Update&id=@u.Id" class="btn btn-icon" title="Enregistrer">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                        </button>
+                                        <button type="submit" form="@formId" formaction="/admin/scanner-users?handler=Delete&id=@u.Id" class="btn btn-icon" title="Supprimer"
+                                                style="color:var(--danger-600);"
+                                                onclick="return confirm('Supprimer cet utilisateur ?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.ScannerUsers.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="empty-state">Aucun utilisateur scanner.</td>
+                            </tr>
+                        }
+                        <tr id="no-matches-row" hidden>
+                            <td colspan="7" class="empty-state">Aucun résultat pour cette recherche.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @foreach (var u in Model.ScannerUsers)
+        {
+            <form id="row-su-@u.Id" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+        }
+    </main>
+    <script src="~/js/admin.js"></script>
+</body>
+</html>

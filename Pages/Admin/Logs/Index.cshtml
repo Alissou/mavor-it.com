@@ -1,0 +1,131 @@
+@page "/admin/logs"
+@model MavorIT.Pages.Admin.Logs.IndexModel
+@{
+    Layout = null;
+    ViewData["ActiveNav"] = "/admin/logs";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Journaux — Mavor IT Admin</title>
+    <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-topbar">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+            Mavor IT — Admin
+        </a>
+        <div class="admin-topbar-actions">
+            <button id="admin-theme-toggle" type="button" class="btn btn-icon" aria-label="Changer de thème">
+                <i class="fa-solid fa-moon"></i>
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <form method="post" action="/admin?handler=Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-ghost">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+                </button>
+            </form>
+        </div>
+    </div>
+    <partial name="/Pages/Admin/_Nav.cshtml" />
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <h1>Journaux</h1>
+                <p>@Model.Logs.Count entrée@(Model.Logs.Count > 1 ? "s" : "") affichée@(Model.Logs.Count > 1 ? "s" : "") (200 max, filtrez pour affiner — des dizaines de milliers d'entrées existent au total)</p>
+            </div>
+        </div>
+
+        @if (Model.StatusMessage is not null)
+        {
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @Model.StatusMessage</div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
+        }
+
+        <form method="get" class="toolbar">
+            <select name="OrganisationId" class="select-field" onchange="this.form.submit()">
+                <option value="">Toutes les organisations</option>
+                @foreach (var org in Model.Organizations)
+                {
+                    <option value="@org.OrganisationId" selected="@(Model.OrganisationId == org.OrganisationId)">@org.Name</option>
+                }
+            </select>
+            <select name="ChipId" class="select-field" onchange="this.form.submit()">
+                <option value="">Tous les scanners</option>
+                @foreach (var s in Model.Scanners)
+                {
+                    <option value="@s.ChipId" selected="@(Model.ChipId == s.ChipId)">@(s.Name ?? s.ChipId.ToString())</option>
+                }
+            </select>
+            @if (Model.ChipId is not null || Model.OrganisationId is not null)
+            {
+                <a href="/admin/logs" class="btn btn-ghost">Réinitialiser</a>
+            }
+        </form>
+
+        <div class="card">
+            <div class="table-scroll">
+                <table class="users">
+                    <thead>
+                        <tr>
+                            <th>Ajouté le</th>
+                            <th>Date scan</th>
+                            <th>Scanner</th>
+                            <th>Organisation</th>
+                            <th>ID local</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.Logs)
+                        {
+                            var scannerName = Model.Scanners.FirstOrDefault(s => s.ChipId == log.ChipId)?.Name;
+                            var orgName = Model.Organizations.FirstOrDefault(o => o.OrganisationId == log.OrganisationId)?.Name;
+                            var formId = $"row-log-{log.IdLog}";
+                            <tr>
+                                <td class="user-date">@log.AddedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td class="user-date">@(log.ScanDate?.ToString("yyyy-MM-dd HH:mm:ss") ?? "—")</td>
+                                <td>@(scannerName ?? log.ChipId?.ToString() ?? "—")</td>
+                                <td>@(orgName ?? "—")</td>
+                                <td>@(log.LocalId?.ToString() ?? "—")</td>
+                                <td>
+                                    <form id="@formId" method="post" asp-page-handler="Delete" asp-route-idLog="@log.IdLog" style="display:inline;">
+                                        <button type="submit" class="btn btn-icon" title="Supprimer"
+                                                style="color:var(--danger-600);"
+                                                onclick="return confirm('Supprimer cette entrée ?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Logs.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="empty-state">Aucune entrée pour ces filtres.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <script src="~/js/admin.js"></script>
+</body>
+</html>

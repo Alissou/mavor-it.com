@@ -6,6 +6,9 @@ document.addEventListener("click", function (event) {
 });
 
 (function () {
+    // Search box and rows table are required; role/confirmed filters (only present
+    // on the Users page) and the live count are optional — other admin pages reuse
+    // this same script with just the search box.
     var searchInput = document.getElementById("user-search");
     var roleFilter = document.getElementById("filter-role");
     var confirmedFilter = document.getElementById("filter-confirmed");
@@ -16,8 +19,8 @@ document.addEventListener("click", function (event) {
 
     function applyFilters() {
         var query = searchInput.value.trim().toLowerCase();
-        var role = roleFilter.value;
-        var confirmed = confirmedFilter.value;
+        var role = roleFilter ? roleFilter.value : "";
+        var confirmed = confirmedFilter ? confirmedFilter.value : "";
         var rows = rowsBody.querySelectorAll("tr[data-search]");
         var visible = 0;
 
@@ -36,14 +39,15 @@ document.addEventListener("click", function (event) {
 
         if (countEl) {
             var total = parseInt(countEl.dataset.total || "0", 10);
+            var noun = countEl.dataset.noun || "résultat";
             var filtered = query || role || confirmed;
             countEl.textContent = filtered
-                ? visible + " / " + total + " utilisateur" + (total > 1 ? "s" : "")
-                : total + " utilisateur" + (total > 1 ? "s" : "");
+                ? visible + " / " + total + " " + noun + (total > 1 ? "s" : "")
+                : total + " " + noun + (total > 1 ? "s" : "");
         }
     }
 
     searchInput.addEventListener("input", applyFilters);
-    roleFilter.addEventListener("change", applyFilters);
-    confirmedFilter.addEventListener("change", applyFilters);
+    if (roleFilter) roleFilter.addEventListener("change", applyFilters);
+    if (confirmedFilter) confirmedFilter.addEventListener("change", applyFilters);
 })();

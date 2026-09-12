@@ -1,0 +1,204 @@
+@page "/admin/organizations"
+@model MavorIT.Pages.Admin.Organizations.IndexModel
+@{
+    Layout = null;
+    ViewData["ActiveNav"] = "/admin/organizations";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organisations — Mavor IT Admin</title>
+    <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/admin.css">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="admin-body">
+    <div class="admin-topbar">
+        <a href="/admin" class="admin-brand">
+            <span class="admin-brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+            Mavor IT — Admin
+        </a>
+        <div class="admin-topbar-actions">
+            <button id="admin-theme-toggle" type="button" class="btn btn-icon" aria-label="Changer de thème">
+                <i class="fa-solid fa-moon"></i>
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <form method="post" action="/admin?handler=Logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-ghost">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
+                </button>
+            </form>
+        </div>
+    </div>
+    <partial name="/Pages/Admin/_Nav.cshtml" />
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <h1>Organisations</h1>
+                <p>@Model.Organizations.Count organisation@(Model.Organizations.Count > 1 ? "s" : "")</p>
+            </div>
+            <button type="button" onclick="document.getElementById('new-org').open = true; document.getElementById('new-org-name').focus();" class="btn btn-brand">
+                <i class="fa-solid fa-plus"></i> Nouvelle organisation
+            </button>
+        </div>
+
+        <details id="new-org" class="card new-user">
+            <summary>Créer une organisation</summary>
+            <form method="post" asp-page-handler="Create" class="new-user-grid">
+                <div class="field">
+                    <label for="new-org-name">Nom</label>
+                    <input id="new-org-name" type="text" name="name" required />
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" name="email" />
+                </div>
+                <div class="field">
+                    <label>Téléphone 1</label>
+                    <input type="tel" name="phone1" />
+                </div>
+                <div class="field">
+                    <label>Téléphone 2</label>
+                    <input type="tel" name="phone2" />
+                </div>
+                <div class="field">
+                    <label>Adresse</label>
+                    <input type="text" name="address" />
+                </div>
+                <div class="field">
+                    <label>Description</label>
+                    <input type="text" name="description" />
+                </div>
+                <div class="field">
+                    <label>Compte propriétaire</label>
+                    <select name="identityUserId" class="select-field">
+                        <option value="">— Aucun —</option>
+                        @foreach (var u in Model.IdentityUsers)
+                        {
+                            <option value="@u.Id">@u.Email</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-brand">
+                    <i class="fa-solid fa-plus"></i> Créer
+                </button>
+            </form>
+        </details>
+
+        @if (Model.StatusMessage is not null)
+        {
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @Model.StatusMessage</div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> @Model.Error</div>
+        }
+
+        <div class="card">
+            <div class="table-scroll">
+                <table class="users">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Contact</th>
+                            <th>Adresse</th>
+                            <th>Clé de chiffrement</th>
+                            <th>Compte propriétaire</th>
+                            <th>Créée le</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var org in Model.Organizations)
+                        {
+                            var formId = $"row-org-{org.OrganisationId}";
+                            var initials = org.Name.Length > 0 ? org.Name[0].ToString().ToUpperInvariant() : "?";
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <span class="avatar">@initials</span>
+                                        <input class="inline-input" type="text" name="name" form="@formId" value="@org.Name" required style="font-weight:600;" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <input class="inline-input" type="email" name="email" form="@formId" value="@org.Email" placeholder="email" />
+                                    <input class="inline-input" type="tel" name="phone1" form="@formId" value="@org.Phone1" placeholder="téléphone 1" />
+                                    <input class="inline-input" type="tel" name="phone2" form="@formId" value="@org.Phone2" placeholder="téléphone 2" />
+                                </td>
+                                <td>
+                                    <input class="inline-input" type="text" name="address" form="@formId" value="@org.Address" placeholder="—" />
+                                </td>
+                                <td>
+                                    @if (string.IsNullOrEmpty(org.EncryptKey))
+                                    {
+                                        <span class="badge badge-unconfirmed"><span class="badge-dot"></span> Aucune</span>
+                                    }
+                                    else
+                                    {
+                                        <input class="inline-input" type="text" value="@org.EncryptKey" readonly style="font-family:monospace; font-size:0.7rem; width:9rem;" />
+                                    }
+                                    <div class="row-actions" style="margin-top:0.25rem;">
+                                        <button type="submit" form="@formId" formaction="/admin/organizations?handler=RotateKey&id=@org.OrganisationId" class="btn btn-icon" title="Générer une nouvelle clé">
+                                            <i class="fa-solid fa-key"></i>
+                                        </button>
+                                        @if (!string.IsNullOrEmpty(org.EncryptKey))
+                                        {
+                                            <button type="submit" form="@formId" formaction="/admin/organizations?handler=ClearKey&id=@org.OrganisationId" class="btn btn-icon" title="Supprimer la clé">
+                                                <i class="fa-solid fa-ban"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <select name="identityUserId" form="@formId" class="select-field">
+                                        <option value="">— Aucun —</option>
+                                        @foreach (var u in Model.IdentityUsers)
+                                        {
+                                            <option value="@u.Id" selected="@(org.IdentityUserId == u.Id)">@u.Email</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td class="user-date">@org.AddedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button type="submit" form="@formId" formaction="/admin/organizations?handler=Update&id=@org.OrganisationId" class="btn btn-icon" title="Enregistrer">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                        </button>
+                                        <button type="submit" form="@formId" formaction="/admin/organizations?handler=Delete&id=@org.OrganisationId" class="btn btn-icon" title="Supprimer"
+                                                style="color:var(--danger-600);"
+                                                onclick="return confirm('Supprimer @org.Name ?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Organizations.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="empty-state">Aucune organisation.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @foreach (var org in Model.Organizations)
+        {
+            <form id="row-org-@org.OrganisationId" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+        }
+    </main>
+    <script src="~/js/admin.js"></script>
+</body>
+</html>
