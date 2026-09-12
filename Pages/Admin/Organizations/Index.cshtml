@@ -39,6 +39,7 @@
             </form>
         </div>
     </div>
+    <div class="admin-shell">
     <partial name="/Pages/Admin/_Nav.cshtml" />
 
     <main class="admin-main">
@@ -199,6 +200,7 @@
             <form id="row-org-@org.OrganisationId" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
         }
     </main>
+    </div>
     <script src="~/js/admin.js"></script>
 </body>
 </html>

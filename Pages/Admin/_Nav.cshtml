@@ -1,19 +1,20 @@
 @{
-    string[,] tabs =
-    {
-        { "/admin", "Utilisateurs" },
-        { "/admin/organizations", "Organisations" },
-        { "/admin/scanners", "Scanners" },
-        { "/admin/scanner-users", "Utilisateurs scanner" },
-        { "/admin/logs", "Journaux" },
-    };
+    (string Href, string Label, string Icon)[] items =
+    [
+        ("/admin", "Utilisateurs", "fa-users"),
+        ("/admin/organizations", "Organisations", "fa-building"),
+        ("/admin/scanners", "Scanners", "fa-wifi"),
+        ("/admin/scanner-users", "Utilisateurs scanner", "fa-user-group"),
+        ("/admin/logs", "Journaux", "fa-list"),
+    ];
     var current = ViewData["ActiveNav"] as string ?? "";
 }
-<nav class="admin-nav">
-    @for (var i = 0; i < tabs.GetLength(0); i++)
+<aside class="admin-sidebar">
+    @foreach (var item in items)
     {
-        var href = tabs[i, 0];
-        var label = tabs[i, 1];
-        <a href="@href" class="@(current == href ? "active" : "")">@label</a>
+        <a href="@item.Href" class="@(current == item.Href ? "active" : "")">
+            <i class="fa-solid @item.Icon"></i>
+            <span>@item.Label</span>
+        </a>
     }
-</nav>
+</aside>

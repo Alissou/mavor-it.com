@@ -38,6 +38,7 @@
             </form>
         </div>
     </div>
+    <div class="admin-shell">
     <partial name="_Nav" />
 
     <main class="admin-main">
@@ -190,6 +191,7 @@
             <form id="row-@user.Id" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
         }
     </main>
+    </div>
     <script src="~/js/admin.js"></script>
 </body>
 </html>
