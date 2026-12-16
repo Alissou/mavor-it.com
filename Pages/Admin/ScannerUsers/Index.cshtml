@@ -13,6 +13,12 @@
     <link rel="icon" type="image/x-icon" href="~/images/icons/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="~/css/admin.css">
+    <style>
+        .su-orgs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.35rem; }
+        .su-org-remove { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; opacity: 0.6; }
+        .su-org-remove:hover { opacity: 1; color: var(--danger-600); }
+        .su-org-add { display: flex; gap: 0.25rem; align-items: center; }
+    </style>
     <script>
         if (localStorage.getItem('theme') === 'dark' ||
             (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -81,7 +87,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>ID local</label>
+                    <label>ID local (dans cette organisation)</label>
                     <input type="number" name="idLocal" />
                 </div>
                 <div class="field">
@@ -116,9 +122,8 @@
                     <thead>
                         <tr>
                             <th>Email</th>
-                            <th>Organisation</th>
+                            <th>Organisations · ID local</th>
                             <th>Compte MavorIT.Auth</th>
-                            <th>ID local</th>
                             <th>Jeton FCM</th>
                             <th>Créé le</th>
                             <th></th>
@@ -128,16 +133,42 @@
                         @foreach (var u in Model.ScannerUsers)
                         {
                             var formId = $"row-su-{u.Id}";
+                            var addFormId = $"row-org-{u.Id}";
+                            var memberships = Model.Memberships(u);
                             <tr data-search="@($"{u.Email}".ToLowerInvariant())">
                                 <td><input class="inline-input" type="email" name="email" form="@formId" value="@u.Email" placeholder="—" /></td>
                                 <td>
-                                    <select name="organization" form="@formId" class="select-field">
-                                        <option value="">— Aucune —</option>
-                                        @foreach (var org in Model.Organizations)
+                                    <div class="su-orgs">
+                                        @foreach (var m in memberships)
                                         {
-                                            <option value="@org.OrganisationId" selected="@(u.Organization == org.OrganisationId)">@org.Name</option>
+                                            <span class="badge badge-user">
+                                                @Model.OrganizationName(m.OrganisationId)@(m.IdLocal is null ? "" : $" · #{m.IdLocal}")
+                                                <button type="submit" form="@formId" class="su-org-remove" title="Retirer de cette organisation"
+                                                        formaction="/admin/scanner-users?handler=RemoveOrganization&id=@u.Id&organisationId=@m.OrganisationId"
+                                                        onclick="return confirm('Retirer cet utilisateur de cette organisation ?');">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </span>
                                         }
-                                    </select>
+                                        @if (memberships.Count == 0)
+                                        {
+                                            <span class="badge badge-user">— Aucune —</span>
+                                        }
+                                    </div>
+                                    <div class="su-org-add">
+                                        <select name="addOrganization" form="@addFormId" class="select-field">
+                                            <option value="">Organisation…</option>
+                                            @foreach (var org in Model.Organizations)
+                                            {
+                                                <option value="@org.OrganisationId">@org.Name</option>
+                                            }
+                                        </select>
+                                        <input class="inline-input" type="number" name="addIdLocal" form="@addFormId" placeholder="ID local" style="width:5rem;" />
+                                        <button type="submit" form="@addFormId" formaction="/admin/scanner-users?handler=AddOrganization&id=@u.Id" class="btn btn-icon"
+                                                title="Ajouter l'organisation (ou changer l'ID local si déjà membre)">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
                                 </td>
                                 <td>
                                     <select name="identityUserId" form="@formId" class="select-field">
@@ -148,7 +179,6 @@
                                         }
                                     </select>
                                 </td>
-                                <td><input class="inline-input" type="number" name="idLocal" form="@formId" value="@u.IdLocal" placeholder="—" style="width:4.5rem;" /></td>
                                 <td><input class="inline-input" type="text" name="fcmToken" form="@formId" value="@u.FcmToken" placeholder="—" /></td>
                                 <td class="user-date">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
                                 <td>
@@ -168,11 +198,11 @@
                         @if (Model.ScannerUsers.Count == 0)
                         {
                             <tr>
-                                <td colspan="7" class="empty-state">Aucun utilisateur scanner.</td>
+                                <td colspan="6" class="empty-state">Aucun utilisateur scanner.</td>
                             </tr>
                         }
                         <tr id="no-matches-row" hidden>
-                            <td colspan="7" class="empty-state">Aucun résultat pour cette recherche.</td>
+                            <td colspan="6" class="empty-state">Aucun résultat pour cette recherche.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -182,6 +212,7 @@
         @foreach (var u in Model.ScannerUsers)
         {
             <form id="row-su-@u.Id" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
+            <form id="row-org-@u.Id" method="post" style="display:none;">@Html.AntiForgeryToken()</form>
         }
     </main>
     </div>

@@ -13,9 +13,14 @@ public record ScannerDevice(
     Guid? OrganisationId, string? WifiMac, string? EthernetMac, string? Comment,
     string? Address, short? CodeVersion, string? Model);
 
+// A scanner user can belong to several organizations, with a local id on each
+// (Organizations). IdLocal/Organization are only set when it has exactly one.
 public record ScannerAppUser(
     long Id, DateTimeOffset CreatedAt, short? IdLocal, Guid? Organization,
-    Guid? UserRef, string? FcmToken, string? Email, Guid? IdentityUserId);
+    Guid? UserRef, string? FcmToken, string? Email, Guid? IdentityUserId,
+    IReadOnlyList<ScannerAppUserOrganization>? Organizations);
+
+public record ScannerAppUserOrganization(Guid OrganisationId, short? IdLocal, DateTimeOffset AddedAt);
 
 public record ScanLog(
     long IdLog, DateTimeOffset AddedAt, short? LocalId, DateTimeOffset? ScanDate,
@@ -76,6 +81,13 @@ public class ScannerApiClient(HttpClient http)
 
     public async Task<bool> DeleteScannerUserAsync(string accessToken, long id, CancellationToken ct = default) =>
         await DeleteAsync(accessToken, $"api/scanner-users/{id}", ct);
+
+    // Adds the user to the organization, or sets its local id there if already a member.
+    public async Task<(bool Ok, string? Error)> SetScannerUserOrganizationAsync(string accessToken, long id, Guid organisationId, short? idLocal, CancellationToken ct = default) =>
+        await PutAsync(accessToken, $"api/scanner-users/{id}/organizations/{organisationId}", new { idLocal }, ct);
+
+    public async Task<bool> RemoveScannerUserOrganizationAsync(string accessToken, long id, Guid organisationId, CancellationToken ct = default) =>
+        await DeleteAsync(accessToken, $"api/scanner-users/{id}/organizations/{organisationId}", ct);
 
     // --- Logs (read + create + delete only — event records aren't edited in place) ---
 
